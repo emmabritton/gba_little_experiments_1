@@ -4,10 +4,17 @@ use core::sync::atomic::Ordering;
 #[unsafe(link_section = ".ewram.achievements")]
 static ACHIEVEMENTS: AtomicU32 = AtomicU32::new(0);
 
-#[repr(usize)]
+#[repr(u8)]
 pub enum Achievement {
-    CollectedPrincess,
-    ReachedMillionWithoutPrincess,
+    BeatCrownfallEasy,
+    BeatCrownfallMedium,
+    BeatCrownfallHard,
+    BeatCrownfallVeryHard,
+    ReachedBlackjack2k,
+    ReachedBlackjack5k,
+    ReachedBlackjack10k,
+    ReachedBlackjack20k,
+    ReachedBlackjack99999,
 }
 
 pub fn set_achievement(achievement: Achievement) {

@@ -8,12 +8,8 @@ edition.workspace = true
 [dependencies]
 agb.workspace = true
 agb_eb_ext.workspace = true
-arrayvec.workspace = true
 gba_agb_font_renderer.workspace = true
-serde.workspace = true
+eb-crownfall-engine.workspace = true
+agb_tracker.workspace = true
 resources = { path = "../resources" }
-
-[features]
-default = ["sram"]
-sram = []
-flash64 = []
+arrayvec.workspace = true

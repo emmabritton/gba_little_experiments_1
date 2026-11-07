@@ -1,68 +1,66 @@
-use agb::fixnum::{num, Num};
-use agb::sound::mixer::{ChannelId, Mixer, SoundChannel};
-
-const VOL_OFF: usize = 0;
-
-static VOLUMES: [Num<i16, 8>; 7] = [
-    num!(0.0),
-    num!(0.25),
-    num!(0.5),
-    num!(0.75),
-    num!(1.0),
-    num!(1.5),
-    num!(2.0),
-];
+use agb::fixnum::{Num, num};
+use agb::sound::mixer::{Mixer, SoundChannel};
+use agb_tracker::Tracker;
+use resources::*;
 
 pub struct SoundController<'gba> {
     mixer: Mixer<'gba>,
-    bgm: Option<(Bgm, ChannelId)>,
-    sfx_volume: usize,
-    bgm_volume: usize,
+    bgm: Option<(Bgm, Tracker)>,
+    sfx_enabled: bool,
+    bgm_enabled: bool,
 }
 
 impl<'gba> SoundController<'gba> {
-    pub fn new(sfx_vol: u8, bgm_vol: u8, mixer: Mixer<'gba>) -> Self {
+    pub fn new(mixer: Mixer<'gba>) -> Self {
         Self {
             mixer,
             bgm: None,
-            sfx_volume: sfx_vol as usize,
-            bgm_volume: bgm_vol as usize,
+            sfx_enabled: true,
+            bgm_enabled: true,
         }
     }
 }
 
-impl <'gba> SoundController<'gba> {
-    pub fn frame(&mut self) {
+impl<'gba> SoundController<'gba> {
+    pub fn update(&mut self) {
+        if let Some((_, tracker)) = &mut self.bgm {
+            tracker.step(&mut self.mixer);
+            if tracker.has_finished() {
+                self.stop_bgm();
+            }
+        }
         self.mixer.frame();
     }
 
-    pub fn update_settings(&mut self, sfx_vol: u8, bgm_vol: u8) {
-        self.sfx_volume = sfx_vol as usize;
-        self.bgm_volume = bgm_vol as usize;
+    pub fn set_enabled(&mut self, sfx: bool, bgm: bool) {
+        self.sfx_enabled = sfx;
+        self.bgm_enabled = bgm;
 
-        if self.bgm_volume == VOL_OFF {
+        if !self.bgm_enabled {
             self.stop_bgm();
         }
     }
 
     pub fn play_sfx(&mut self, effect: SoundEffect) {
-        if self.sfx_volume == VOL_OFF {
+        if !self.sfx_enabled {
             return;
         }
 
         let sound_data = match effect {
-            SoundEffect::Cursor => {
-                //SoundData for cursor
-                unimplemented!()
-            }
-            SoundEffect::Select => {
-                //SoundData for select
-                unimplemented!()
-            }
-            SoundEffect::Close => {
-                //SoundData for close
-                unimplemented!()
-            }
+            SoundEffect::CrownfallMove => SFX_CF_CURSOR_MOVE,
+            SoundEffect::CrownfallCapture => SFX_CF_CAPTURE,
+            SoundEffect::CrownfallCursorMove => SFX_CF_CURSOR_MOVE,
+            SoundEffect::CrownfallCursorSelect => SFX_CF_CURSOR_SELECT,
+            SoundEffect::CrownfallCursorCancel => SFX_CF_CURSOR_CANCEL,
+            SoundEffect::BlackjackBuzz => SFX_BJ_BUZZ,
+            SoundEffect::BlackjackButton => SFX_BJ_BUTTON,
+            SoundEffect::BlackjackBet => SFX_BJ_BET,
+            SoundEffect::BlackjackCard => SFX_BJ_CARD,
+            SoundEffect::GbaVoicePositive => SFX_GBA_POSITIVE,
+            SoundEffect::GbaVoiceNeutral => SFX_GBA_NEUTRAL,
+            SoundEffect::GbaVoiceNegative => SFX_GBA_NEGATIVE,
+            SoundEffect::HelpPageChange => SFX_HELP_PAGE,
+            _ => return,
         };
 
         let mut channel = SoundChannel::new(sound_data);
@@ -71,32 +69,42 @@ impl <'gba> SoundController<'gba> {
     }
 
     pub fn play_bgm(&mut self, track: Bgm) {
-        if self.bgm_volume == VOL_OFF {
+        if !self.bgm_enabled {
             return;
         }
 
-        if let Some((current_track, _)) = &self.bgm {
-            if *current_track == track {
-                return;
-            }
+        if let Some((current_track, _)) = &self.bgm
+            && *current_track == track
+        {
+            return;
         }
 
         self.stop_bgm();
 
-        //if implemented with wav bgm, otherwise use tracker
+        let track_data = match track {
+            Bgm::BlackjackWin => &BGM_BJ_WIN,
+            Bgm::BlackjackLose => &BGM_BJ_LOSE,
+            Bgm::BlackjackDraw => &BGM_BJ_DRAW,
+            Bgm::BlackjackStart => &BGM_BJ_START,
+            Bgm::Crownfall => &BGM_CROWNFALL,
+            Bgm::Help => &BGM_HELP,
+            Bgm::Menu => &BGM_MENU,
+            Bgm::QuickEventLose => &BGM_QE_LOSE,
+            Bgm::QuickEventWin => &BGM_QE_WIN,
+            Bgm::QuickEventGame => &BGM_QE_GAME,
+            Bgm::QuickEventStart => &BGM_QE_START,
+            _ => return,
+        };
 
-        // let mut channel = SoundChannel::new_high_priority(SoundData);
-        //channel.should_loop().stereo();
-        //let channel_id = self.mixer.play_sound(channel).expect("Failed to play BGM");
-
-        // self.bgm = Some((track, channel_id));
+        let mut tracker = Tracker::new(track_data, self.mixer.frequency());
+        tracker.set_volume(track.volume());
+        tracker.set_should_loop(track.loops());
+        self.bgm = Some((track, tracker));
     }
 
     fn stop_bgm(&mut self) {
-        if let Some((_, channel_id)) = &self.bgm {
-            if let Some(channel) = self.mixer.channel(channel_id) {
-                channel.stop();
-            }
+        if let Some((_, tracker)) = &mut self.bgm {
+            tracker.stop(&mut self.mixer);
             self.bgm = None;
         }
     }
@@ -104,13 +112,54 @@ impl <'gba> SoundController<'gba> {
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub enum Bgm {
-    Menu
+    Menu,
+    Crownfall,
+    BlackjackWin,
+    BlackjackLose,
+    BlackjackDraw,
+    BlackjackStart,
+    QuickEventStart,
+    QuickEventWin,
+    QuickEventWinAll,
+    QuickEventLose,
+    QuickEventLoseAll,
+    QuickEventGame,
+    Help,
+}
+
+impl Bgm {
+    pub const fn loops(self) -> bool {
+        matches!(self, Bgm::Menu | Bgm::Crownfall | Bgm::Help | Bgm::QuickEventWinAll | Bgm::QuickEventLoseAll)
+    }
+
+    pub const fn volume(self) -> Num<i32, 8> {
+        if matches!(
+            self,
+            Bgm::BlackjackWin | Bgm::BlackjackLose | Bgm::BlackjackDraw | Bgm::BlackjackStart
+        ) {
+            num!(0.5)
+        } else {
+            num!(1.0)
+        }
+    }
 }
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub enum SoundEffect {
-    Cursor,
-    Select,
-    Close,
+    CrownfallWin,
+    CrownfallLose,
+    CrownfallMove,
+    CrownfallCapture,
+    CrownfallCursorMove,
+    CrownfallCursorSelect,
+    CrownfallCursorCancel,
+    BlackjackBuzz,
+    BlackjackStart,
+    BlackjackButton,
+    BlackjackBet,
+    BlackjackCard,
+    GbaVoicePositive,
+    GbaVoiceNeutral,
+    GbaVoiceNegative,
+    HelpPageChange,
 }
-

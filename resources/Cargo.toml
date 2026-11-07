@@ -7,3 +7,5 @@ edition.workspace = true
 
 [dependencies]
 agb.workspace = true
+agb_tracker.workspace = true
+gba_agb_font_renderer.workspace = true

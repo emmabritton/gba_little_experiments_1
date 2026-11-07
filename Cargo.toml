@@ -2,30 +2,28 @@
 resolver = "2"
 members = [
     "resources",
-    "game"
+    "game",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-authors = ["??? <???>"]
-description = "???"
+authors = ["Emma Britton <emmabritton@pm.me>"]
+description = "3 mini games for the GBA"
 license-file = "LICENSE"
-repository = "https://github.com/emmabritton/?"
+repository = "https://https://github.com/emmabritton/gba_little_experiments_1"
 readme = "README.md"
 keywords = ["games", "pixels", "retro", "gba"]
 categories = ["games"]
 publish = false
 
 [workspace.dependencies]
-agb = "0.24.0"
-agb_eb_ext = {path = "../agb_ext"}
-gba_agb_font_eb = "0.6.0"
-gba_agb_font_renderer = "0.6.0"
-gba_agb_font_loader = "0.6.0"
-
-arrayvec = { version = "0.7.6", default-features = false }
-serde = { version = "1.0.228", default-features = false, features = ["derive"]}
+agb = "0.25"
+agb_tracker = "0.25"
+agb_eb_ext = "0.25"
+gba_agb_font_renderer = "0.25"
+eb-crownfall-engine = { version = "0.3", features = ["log"] }
+arrayvec = { version = "0.7.8", default-features = false }
 
 [profile.dev]
 opt-level = 3
@@ -38,3 +36,8 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 debug = false
+
+[patch.crates-io]
+agb = {git = "https://github.com/agbrs/agb.git", branch = "master" }
+agb_fixnum = {git = "https://github.com/agbrs/agb.git", branch = "master" }
+agb_tracker = {git = "https://github.com/agbrs/agb.git", branch = "master" }
