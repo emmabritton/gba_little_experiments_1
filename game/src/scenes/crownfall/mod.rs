@@ -17,11 +17,12 @@ use agb_eb_ext::gfx::ShowSprite;
 use agb_eb_ext::prelude::ShowTag;
 use alloc::vec;
 use alloc::vec::Vec;
-use eb_crownfall_engine::ai::{CrownfallPersonality, CrownfallSearcher};
+use eb_crownfall_engine::ai::{CrownfallDifficulty, CrownfallPersonality, CrownfallSearcher};
 use eb_crownfall_engine::*;
 use gba_agb_font_renderer::prelude::TextRenderer;
 use gba_agb_font_renderer::{TextAlign, TextFormat, TextOverflow};
 use resources::{FONT_WHITE, bg_crownfall, sprites_crownfall};
+use crate::progress::{set_achievement, Achievement};
 
 const HUMAN: CrownfallPlayerKind = CrownfallPlayerKind::White;
 const AI_PLAYER: CrownfallPlayerKind = CrownfallPlayerKind::Black;
@@ -450,6 +451,12 @@ fn resolve_after_apply(
         }
         CrownfallGameState::Victory(winner, _) => {
             if *winner == HUMAN {
+                match npc.difficulty {
+                    CrownfallDifficulty::Easy => set_achievement(Achievement::BeatCrownfallEasy),
+                    CrownfallDifficulty::Medium => set_achievement(Achievement::BeatCrownfallMedium),
+                    CrownfallDifficulty::Hard => set_achievement(Achievement::BeatCrownfallHard),
+                    CrownfallDifficulty::VeryHard => set_achievement(Achievement::BeatCrownfallVeryHard),
+                }
                 sound_controller.play_sfx(SoundEffect::CrownfallWin);
                 PostAnim::End(SceneAction::Menu)
             } else {

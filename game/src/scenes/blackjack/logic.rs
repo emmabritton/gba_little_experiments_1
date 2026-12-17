@@ -2,6 +2,7 @@
 //! Owns the deck, discard pile, hands, balance and bet; the scene in `mod.rs`
 //! drives it and handles animation/presentation.
 
+use crate::progress::{Achievement, set_achievement};
 use crate::scenes::blackjack::card::*;
 use crate::scenes::blackjack::*;
 use arrayvec::ArrayVec;
@@ -263,6 +264,22 @@ impl BlackjackGame {
         };
         self.balance += credit;
         self.balance = self.balance.min(99999);
+
+        if self.balance >= 2000 {
+            set_achievement(Achievement::ReachedBlackjack2k);
+            if self.balance >= 5000 {
+                set_achievement(Achievement::ReachedBlackjack5k);
+                if self.balance >= 10_000 {
+                    set_achievement(Achievement::ReachedBlackjack10k);
+                    if self.balance >= 20_000 {
+                        set_achievement(Achievement::ReachedBlackjack20k);
+                        if self.balance >= 99_999 {
+                            set_achievement(Achievement::ReachedBlackjack99999);
+                        }
+                    }
+                }
+            }
+        }
 
         RoundResult {
             credit,

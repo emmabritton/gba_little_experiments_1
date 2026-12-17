@@ -7,6 +7,7 @@ use agb_eb_ext::prelude::create_text_bg;
 use gba_agb_font_renderer::prelude::TextRenderer;
 use gba_agb_font_renderer::{TextAlign, TextFormat, TextOverflow};
 use resources::FONT_WHITE;
+use crate::progress::{set_achievement, Achievement};
 use crate::sound_controller::{Bgm, SoundController};
 
 pub struct VictoryState {
@@ -31,7 +32,8 @@ impl VictoryState {
 
 impl VictoryState {
     pub fn init(&mut self, sound_controller: &mut SoundController) {
-        sound_controller.play_bgm(Bgm::QuickEventWinAll)
+        sound_controller.play_bgm(Bgm::QuickEventWinAll);
+        set_achievement(Achievement::CompleteQuickEvents);
     }
 
     pub fn update(&mut self, button_controller: &ButtonController) -> Option<EventSceneAction> {
