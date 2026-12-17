@@ -23,6 +23,7 @@ use events::event_avoid::AvoidVariant;
 use events::event_jump::JumpVariant;
 use events::event_sneak::SneakVariant;
 use events::event_stop::StopVariant;
+use crate::palettes::PaletteKind;
 
 #[allow(clippy::large_enum_variant)]
 enum EventSceneState {
@@ -114,6 +115,7 @@ fn build_queue(mut rng: RandomNumberGenerator) -> Vec<EventAction> {
 
 impl EventSceneHost {
     pub fn init(&mut self, frame: &mut GraphicsFrame, sound_controller: &mut SoundController) {
+        PaletteKind::Events.update(frame);
         sound_controller.play_bgm(Bgm::QuickEventStart);
     }
 

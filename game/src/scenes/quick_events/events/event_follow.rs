@@ -13,7 +13,7 @@ use resources::{bg_event, sprites_event};
 type Precise = Num<i32, 12>;
 
 const PLAYER_SPEED: Precise = num!(2);
-const ENEMY_SPEED: Precise = num!(1);
+const ENEMY_SPEED: Precise = num!(0.8);
 const DIAGONAL_SCALE: Precise = num!(0.707);
 const TARGET_SIZE: Precise = num!(16);
 const PLAYER_SIZE: Precise = num!(8);
@@ -73,10 +73,6 @@ impl EventFollowState {
 }
 
 impl EventFollowState {
-    pub fn init(&mut self, frame: &mut GraphicsFrame, sound_controller: &mut SoundController) {
-        PaletteKind::Events.update(frame);
-    }
-
     pub fn has_failed(&self) -> bool {
         !self.on_target
     }

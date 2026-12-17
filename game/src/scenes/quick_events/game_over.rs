@@ -1,14 +1,15 @@
 use crate::scenes::quick_events::EventSceneAction;
-use agb::display::GraphicsFrame;
+use crate::sound_controller::{Bgm, SoundController};
 use agb::display::tiled::RegularBackground;
+use agb::display::{GraphicsFrame, Priority};
 use agb::fixnum::vec2;
 use agb::input::{Button, ButtonController};
 use agb_eb_ext::backgrounds::create_text_bg;
+use agb_eb_ext::prelude::create_filled_bg;
 use agb_eb_ext::transitions::reset_fade;
 use gba_agb_font_renderer::prelude::TextRenderer;
 use gba_agb_font_renderer::{TextAlign, TextFormat, TextOverflow};
-use resources::FONT_WHITE;
-use crate::sound_controller::{Bgm, SoundController};
+use resources::{FONT_WHITE, bg_event};
 
 pub struct GameOverState {
     bg: RegularBackground,
@@ -16,17 +17,9 @@ pub struct GameOverState {
 
 impl GameOverState {
     pub fn new() -> Self {
-        let mut bg = create_text_bg();
-        let mut text_renderer = TextRenderer::default();
-        text_renderer.draw_text(
-            b"Game over",
-            &FONT_WHITE,
-            &mut bg,
-            vec2(8, 8),
-            &TextFormat::new(TextOverflow::Nothing, TextAlign::Left, (100, 100)),
-        );
-
-        Self { bg }
+        Self {
+            bg: create_filled_bg(&bg_event::fail, Priority::P1),
+        }
     }
 }
 

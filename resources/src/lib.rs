@@ -56,6 +56,8 @@ include_aseprite!(
     "gfx/spr_sand_emptying.aseprite",
     "gfx/spr_hourglass_top.aseprite",
     "gfx/spr_hourglass_bottom.aseprite",
+    "gfx/spr_hourglass.aseprite",
+    "gfx/spr_hourglass_broken.aseprite",
 );
 
 include_background_gfx!(
@@ -66,6 +68,8 @@ include_background_gfx!(
     tat => deduplicate "gfx/bg_event_tat.aseprite",
     sneak => deduplicate "gfx/bg_event_sneak.aseprite",
     hourglass => deduplicate "gfx/bg_event_timer.aseprite",
+    lives => deduplicate "gfx/bg_qe_lives.aseprite",
+    fail => deduplicate "gfx/bg_qe_fail.aseprite",
 );
 
 include_aseprite!(

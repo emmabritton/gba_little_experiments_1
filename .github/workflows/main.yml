@@ -47,7 +47,7 @@ jobs:
         run: cargo build --release
 
       - name: build gba
-        run: agb-gbafix target/thumbv4t-none-eabi/release/??? -o little_experiments_1_v01.gba -tLittleExper1 -cELE1 -mEB -r01
+        run: agb-gbafix target/thumbv4t-none-eabi/release/game -o little_experiments_1_v01.gba -tLittleExper1 -cELE1 -mEB -r01
 
       - uses: softprops/action-gh-release@v1
         with:

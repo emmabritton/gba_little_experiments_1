@@ -15,6 +15,7 @@ pub enum Achievement {
     ReachedBlackjack10k,
     ReachedBlackjack20k,
     ReachedBlackjack99999,
+    CompleteQuickEvents,
 }
 
 pub fn set_achievement(achievement: Achievement) {

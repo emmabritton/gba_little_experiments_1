@@ -113,10 +113,6 @@ impl EventJumpState {
 }
 
 impl EventJumpState {
-    pub fn init(&mut self, frame: &mut GraphicsFrame, sound_controller: &mut SoundController) {
-        PaletteKind::Events.update(frame);
-    }
-
     pub fn has_failed(&self) -> bool {
         self.has_failed
     }

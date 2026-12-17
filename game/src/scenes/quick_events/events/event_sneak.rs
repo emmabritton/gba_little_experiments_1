@@ -1,4 +1,3 @@
-use crate::palettes::PaletteKind;
 use crate::sound_controller::SoundController;
 use agb::display::tiled::RegularBackground;
 use agb::display::{GraphicsFrame, Priority};
@@ -8,7 +7,7 @@ use agb_eb_ext::prelude::{ShowTag, create_filled_bg};
 use resources::{bg_event, sprites_event};
 
 const PLAYER_START_X: i32 = 4;
-const PLAYER_Y: i32 = 128;
+const PLAYER_Y: i32 = 116;
 const STAGE_CLOSED: u8 = 0;
 const STAGE_PARTIAL1: u8 = 1;
 const STAGE_PARTIAL2: u8 = 2;
@@ -95,6 +94,7 @@ impl Eye {
 struct Player {
     position: Vector2D<i32>,
     frame: u8,
+    frame_timer: u8,
 }
 
 impl Player {
@@ -102,15 +102,27 @@ impl Player {
         Player {
             frame: 0,
             position: vec2(PLAYER_START_X, PLAYER_Y),
+            frame_timer: 0,
         }
     }
 
     fn advance(&mut self) {
-        self.frame += 1;
-        if self.frame >= 3 {
-            self.frame = 0;
+        if self.frame == 0 {
+            self.frame = 1;
+        }
+        self.frame_timer += 1;
+        if self.frame_timer > 10 {
+            self.frame += 1;
+            if self.frame > 2 {
+                self.frame = 1;
+            }
+            self.frame_timer = 0;
         }
         self.position.x += 2;
+    }
+
+    fn still(&mut self) {
+        self.frame = 0;
     }
 
     fn show(&self, frame: &mut GraphicsFrame) {
@@ -138,7 +150,7 @@ impl EventSneakState {
 
 impl EventSneakState {
     pub fn has_failed(&self) -> bool {
-        self.has_failed || self.player.position.x < 239
+        self.has_failed || self.player.position.x < 200
     }
 
     pub fn update(
@@ -157,6 +169,8 @@ impl EventSneakState {
                 self.eye.set_has_failed();
                 return;
             }
+        } else {
+            self.player.still();
         }
 
         self.eye.update();

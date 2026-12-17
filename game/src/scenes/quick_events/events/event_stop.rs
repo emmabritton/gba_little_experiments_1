@@ -2,8 +2,9 @@ use crate::palettes::PaletteKind;
 use crate::sound_controller::SoundController;
 use agb::display::tiled::RegularBackground;
 use agb::display::{GraphicsFrame, Priority};
-use agb::fixnum::{Num, Vector2D, num, vec2};
+use agb::fixnum::{num, vec2, Num, Rect, Vector2D};
 use agb::input::{Button, ButtonController};
+use agb::println;
 use agb::rng::RandomNumberGenerator;
 use agb_eb_ext::prelude::{ShowTag, create_filled_bg};
 use agb_eb_ext::rng::next_in;
@@ -20,7 +21,6 @@ const CURVE_MIN_SCALE: Precise = num!(0.5);
 const CURVE_RANGE_SCALE: Precise = num!(1.5);
 const SLOPE_FAST_SCALE: Precise = num!(1.8);
 const SLOPE_SLOW_SCALE: Precise = num!(0.7);
-const TAP_TOLERANCE: Precise = num!(6);
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum StopVariant {
@@ -53,13 +53,11 @@ impl EventStopState {
 }
 
 impl EventStopState {
-    pub fn init(&mut self, frame: &mut GraphicsFrame, sound_controller: &mut SoundController) {
-        PaletteKind::Events.update(frame);
-    }
-
     pub fn has_failed(&self) -> bool {
-        let distance = (self.target_pos.x - self.poker_pos.x).abs();
-        distance <= TAP_TOLERANCE
+        let target_rect = Rect::new(self.target_pos.trunc(), vec2(16,16));
+        let poker_rect = Rect::new(self.poker_pos.trunc(), vec2(16,32));
+
+        !self.stopped || !target_rect.touches(poker_rect)
     }
 
     pub fn update(
