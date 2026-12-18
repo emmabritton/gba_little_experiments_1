@@ -1,14 +1,13 @@
-use crate::sound_controller::SoundController;
+use crate::Precise;
 use agb::display::object::{AffineMatrixObject, AffineMode, ObjectAffine, Sprite};
 use agb::display::tiled::RegularBackground;
 use agb::display::{AffineMatrix, GraphicsFrame, Priority};
-use agb::fixnum::{Num, Vector2D, num, vec2};
+use agb::fixnum::{Vector2D, num, vec2};
 use agb::input::{Button, ButtonController};
 use agb::rng::RandomNumberGenerator;
 use agb_eb_ext::prelude::create_filled_bg;
 use agb_eb_ext::rng::next_range;
 use resources::{bg_event, sprites_event};
-use crate::Precise;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AvoidVariant {
@@ -176,11 +175,7 @@ impl EventAvoidState {
         self.has_failed
     }
 
-    pub fn update(
-        &mut self,
-        button_controller: &ButtonController,
-        sound_controller: &mut SoundController,
-    ) {
+    pub fn update(&mut self, button_controller: &ButtonController) {
         if self.has_failed {
             return;
         }

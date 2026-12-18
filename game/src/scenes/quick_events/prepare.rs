@@ -3,7 +3,6 @@ use agb::display::object::Object;
 use agb::display::tiled::RegularBackground;
 use agb::display::{GraphicsFrame, Priority};
 use agb::fixnum::vec2;
-use agb::println;
 use agb_eb_ext::prelude::create_filled_bg;
 use arrayvec::ArrayVec;
 use resources::{bg_event, sprites_event};
@@ -56,7 +55,10 @@ fn build_hourglasses(lives: u8) -> ArrayVec<Object, 12> {
         if lives > i {
             for j in 0..=2 {
                 let mut obj = Object::new(sprites_event::QE_LIVES_HOURGLASS.sprite(j as usize));
-                let pos = vec2(HOURGLASS_X[i as usize]+INTACT_OFFSET, HOURGLASS_Y + (j * 32));
+                let pos = vec2(
+                    HOURGLASS_X[i as usize] + INTACT_OFFSET,
+                    HOURGLASS_Y + (j * 32),
+                );
                 obj.set_pos(pos);
                 list.push(obj);
             }

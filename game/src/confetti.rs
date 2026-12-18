@@ -239,7 +239,8 @@ const fn tint(shades: &Palette16, (r, g, b): (u16, u16, u16)) -> Palette16 {
     while i < colours.len() {
         let grey = shades.colour(i).0 & 31;
         let level = if grey < 3 { 1 } else { (grey - 1) >> 1 };
-        colours[i] = Rgb15(channel(r, level) | (channel(g, level) << 5) | (channel(b, level) << 10));
+        colours[i] =
+            Rgb15(channel(r, level) | (channel(g, level) << 5) | (channel(b, level) << 10));
         i += 1;
     }
     Palette16::new(colours)

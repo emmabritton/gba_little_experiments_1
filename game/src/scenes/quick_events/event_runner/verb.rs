@@ -20,10 +20,8 @@ const ARC_HEIGHT: i32 = 6;
 pub enum Verb {
     Avoid,
     Jump,
-    Dodge,
     Sneak,
     Stop,
-    Follow,
 }
 
 impl Verb {
@@ -31,10 +29,8 @@ impl Verb {
         match self {
             Verb::Avoid => "Avoid",
             Verb::Jump => "Jump",
-            Verb::Dodge => "Dodge",
             Verb::Sneak => "Sneak",
             Verb::Stop => "Stop",
-            Verb::Follow => "Follow",
         }
     }
 

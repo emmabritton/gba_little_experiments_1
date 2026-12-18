@@ -3,9 +3,7 @@
 //from having two scenes in memory at once
 
 use crate::scenes::SceneAction;
-use crate::sound_controller::SoundController;
 use agb::display::GraphicsFrame;
-use agb::input::ButtonController;
 use agb_eb_ext::transitions::reset_fade;
 
 pub struct TransitionState {}

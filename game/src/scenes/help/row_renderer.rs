@@ -1,7 +1,6 @@
 use crate::PALETTE_FONT;
 use crate::scenes::help::{
-    CHARS_PER_UPDATE, FORMAT_BOTH, FORMAT_NONE, FORMAT_ONE, FRAMES_PER_UPDATE, INSET_IMAGE_WIDTH,
-    Row,
+    CHARS_PER_UPDATE, FORMAT_NONE, FORMAT_ONE, FRAMES_PER_UPDATE, INSET_IMAGE_WIDTH, Row,
 };
 use agb::display::tile_data::TileData;
 use agb::display::tiled::RegularBackground;
@@ -21,22 +20,9 @@ pub struct RowRenderer {
 impl RowRenderer {
     pub fn new(y: i32, row: &'static Row, text_renderer: TextRenderer) -> Self {
         let mut typewriter_renderer = match row {
-            Row::Image { .. } => None,
-            Row::Trailing(txt, _) => {
-                let mut renderer =
-                    TypewriterRenderer::new(CHARS_PER_UPDATE, FRAMES_PER_UPDATE, &FORMAT_ONE);
-                renderer.load_text(txt, vec2(8, y));
-                Some(renderer)
-            }
             Row::Leading(_, txt) => {
                 let mut renderer =
                     TypewriterRenderer::new(CHARS_PER_UPDATE, FRAMES_PER_UPDATE, &FORMAT_ONE);
-                renderer.load_text(txt, vec2(80, y));
-                Some(renderer)
-            }
-            Row::Both(_, txt, _) => {
-                let mut renderer =
-                    TypewriterRenderer::new(CHARS_PER_UPDATE, FRAMES_PER_UPDATE, &FORMAT_BOTH);
                 renderer.load_text(txt, vec2(80, y));
                 Some(renderer)
             }
@@ -83,9 +69,7 @@ impl RowRenderer {
             None => 0,
         };
         let image_height = match self.row {
-            Row::Image { size, .. } => tiles_to_px(size.1),
-            Row::Leading(img, _) | Row::Trailing(_, img) => tiles_to_px(img.height),
-            Row::Both(left, _, right) => tiles_to_px(left.height.max(right.height)),
+            Row::Leading(img, _) => tiles_to_px(img.height),
             Row::Text(_) => 0,
         };
         text_height.max(image_height)
@@ -103,22 +87,6 @@ impl RowRenderer {
         }
         self.image_progress = self.image_progress.saturating_add(1);
         self.done.1 = match self.row {
-            Row::Image {
-                tile_data,
-                tile_idx,
-                size,
-            } => {
-                let x = (30 - size.0) >> 1;
-                update_image(
-                    self.image_progress,
-                    *size,
-                    size.0 + size.1,
-                    tile_data,
-                    bg_image,
-                    *tile_idx,
-                    vec2(x as i32, self.y >> 3),
-                )
-            }
             Row::Leading(img, _) => update_image(
                 self.image_progress,
                 (INSET_IMAGE_WIDTH, img.height),
@@ -128,36 +96,6 @@ impl RowRenderer {
                 img.tile_idx,
                 vec2(1, self.y >> 3),
             ),
-            Row::Trailing(_, img) => update_image(
-                self.image_progress,
-                (INSET_IMAGE_WIDTH, img.height),
-                INSET_IMAGE_WIDTH + img.height,
-                img.tile_data,
-                bg_image,
-                img.tile_idx,
-                vec2(21, self.y >> 3),
-            ),
-            Row::Both(left_img, _, right_img) => {
-                let left_done = update_image(
-                    self.image_progress,
-                    (INSET_IMAGE_WIDTH, left_img.height),
-                    INSET_IMAGE_WIDTH + left_img.height,
-                    left_img.tile_data,
-                    bg_image,
-                    left_img.tile_idx,
-                    vec2(1, self.y >> 3),
-                );
-                let right_done = update_image(
-                    self.image_progress,
-                    (INSET_IMAGE_WIDTH, right_img.height),
-                    INSET_IMAGE_WIDTH + right_img.height,
-                    right_img.tile_data,
-                    bg_image,
-                    right_img.tile_idx,
-                    vec2(21, self.y >> 3),
-                );
-                left_done && right_done
-            }
             Row::Text(_) => true,
         };
     }

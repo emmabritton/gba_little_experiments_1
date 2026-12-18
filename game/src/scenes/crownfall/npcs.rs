@@ -37,11 +37,11 @@ pub struct CrownfallNpc {
 }
 
 static GBA_IMAGE: NpcFace = NpcFace {
-    happy: &sprites_crownfall::GBA_HAPPY.sprite(0),
-    sad: &sprites_crownfall::GBA_SAD.sprite(0),
-    neutral: &sprites_crownfall::GBA_NEUTRAL.sprite(0),
-    angry: &sprites_crownfall::GBA_ANGRY.sprite(0),
-    excited: &sprites_crownfall::GBA_EXCITED.sprite(0),
+    happy: sprites_crownfall::GBA_HAPPY.sprite(0),
+    sad: sprites_crownfall::GBA_SAD.sprite(0),
+    neutral: sprites_crownfall::GBA_NEUTRAL.sprite(0),
+    angry: sprites_crownfall::GBA_ANGRY.sprite(0),
+    excited: sprites_crownfall::GBA_EXCITED.sprite(0),
 };
 
 static GBA_VOICE: NpcVoice = NpcVoice {
@@ -66,13 +66,13 @@ pub fn create_cf_gba_npc(
 }
 
 impl CrownfallNpcKind {
-    pub fn voice(self) -> &'static NpcVoice {
+    pub(super) fn voice(self) -> &'static NpcVoice {
         match self {
             CrownfallNpcKind::Gba => &GBA_VOICE,
         }
     }
 
-    pub fn image(self) -> &'static NpcFace {
+    pub(super) fn image(self) -> &'static NpcFace {
         match self {
             CrownfallNpcKind::Gba => &GBA_IMAGE,
         }

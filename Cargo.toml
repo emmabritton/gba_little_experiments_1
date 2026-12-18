@@ -10,12 +10,6 @@ version = "0.1.0"
 edition = "2024"
 authors = ["Emma Britton <emmabritton@pm.me>"]
 description = "3 mini games for the GBA"
-license-file = "LICENSE"
-repository = "https://https://github.com/emmabritton/gba_little_experiments_1"
-readme = "README.md"
-keywords = ["games", "pixels", "retro", "gba"]
-categories = ["games"]
-publish = false
 
 [workspace.dependencies]
 agb = "0.25"

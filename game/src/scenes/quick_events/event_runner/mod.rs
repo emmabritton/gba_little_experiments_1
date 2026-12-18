@@ -1,4 +1,6 @@
 use crate::palettes::PaletteKind;
+use crate::scenes::quick_events::EventSceneAction;
+use crate::scenes::quick_events::event_runner::verb::{Verb, VerbDisplay};
 use crate::scenes::quick_events::events::event_avoid::{AvoidVariant, EventAvoidState};
 use crate::scenes::quick_events::events::event_jump::{EventJumpState, JumpVariant};
 use crate::scenes::quick_events::events::event_sneak::{EventSneakState, SneakVariant};
@@ -8,62 +10,51 @@ use agb::display::GraphicsFrame;
 use agb::input::ButtonController;
 use agb_eb_ext::prelude::SeedGen;
 use hourglass::Hourglass;
-use crate::scenes::quick_events::event_runner::verb::{Verb, VerbDisplay};
-use crate::scenes::quick_events::EventSceneAction;
 
 mod hourglass;
 mod verb;
 
 #[allow(clippy::large_enum_variant)]
 enum EventRunnerState {
-    JumpEvent(EventJumpState),
-    // AimEvent(EventAimState),
-    // PreciseEvent(EventAimState),
-    // CatchEvent(EventCatchState),
-    // CatchMultipleEvent(EventCatchMultipleState),
-    // BalanceEvent(EventBalanceState),
-    SneakEvent(EventSneakState),
-    AvoidEvent(EventAvoidState),
-    StopEvent(EventStopState),
+    Jump(EventJumpState),
+    Sneak(EventSneakState),
+    Avoid(EventAvoidState),
+    Stop(EventStopState),
 }
 
 impl EventRunnerState {
-    pub fn update(
-        &mut self,
-        button_controller: &ButtonController,
-        sound_controller: &mut SoundController,
-    ) {
+    pub fn update(&mut self, button_controller: &ButtonController) {
         match self {
-            EventRunnerState::JumpEvent(state) => {
-                state.update(button_controller, sound_controller);
+            EventRunnerState::Jump(state) => {
+                state.update(button_controller);
             }
-            EventRunnerState::AvoidEvent(state) => {
-                state.update(button_controller, sound_controller);
+            EventRunnerState::Avoid(state) => {
+                state.update(button_controller);
             }
-            EventRunnerState::StopEvent(state) => {
-                state.update(button_controller, sound_controller);
+            EventRunnerState::Stop(state) => {
+                state.update(button_controller);
             }
-            EventRunnerState::SneakEvent(state) => {
-                state.update(button_controller, sound_controller);
+            EventRunnerState::Sneak(state) => {
+                state.update(button_controller);
             }
         }
     }
 
     pub fn show(&self, frame: &mut GraphicsFrame) {
         match self {
-            EventRunnerState::JumpEvent(state) => state.show(frame),
-            EventRunnerState::AvoidEvent(state) => state.show(frame),
-            EventRunnerState::StopEvent(state) => state.show(frame),
-            EventRunnerState::SneakEvent(state) => state.show(frame),
+            EventRunnerState::Jump(state) => state.show(frame),
+            EventRunnerState::Avoid(state) => state.show(frame),
+            EventRunnerState::Stop(state) => state.show(frame),
+            EventRunnerState::Sneak(state) => state.show(frame),
         }
     }
 
     pub fn has_failed(&self) -> bool {
         match self {
-            EventRunnerState::JumpEvent(state) => state.has_failed(),
-            EventRunnerState::SneakEvent(state) => state.has_failed(),
-            EventRunnerState::AvoidEvent(state) => state.has_failed(),
-            EventRunnerState::StopEvent(state) => state.has_failed(),
+            EventRunnerState::Jump(state) => state.has_failed(),
+            EventRunnerState::Sneak(state) => state.has_failed(),
+            EventRunnerState::Avoid(state) => state.has_failed(),
+            EventRunnerState::Stop(state) => state.has_failed(),
         }
     }
 }
@@ -79,7 +70,7 @@ impl EventRunnerHost {
         EventRunnerHost {
             hourglass: Hourglass::new(),
             verb_display: Some(VerbDisplay::new(event.verb())),
-            state: event.to_state(seed_gen),
+            state: event.into_state(seed_gen),
         }
     }
 
@@ -87,7 +78,11 @@ impl EventRunnerHost {
         PaletteKind::Events.update(frame);
     }
 
-    pub fn update(&mut self, button_controller: &ButtonController, sound_controller: &mut SoundController) -> Option<EventSceneAction> {
+    pub fn update(
+        &mut self,
+        button_controller: &ButtonController,
+        sound_controller: &mut SoundController,
+    ) -> Option<EventSceneAction> {
         self.hourglass.update();
         if self.hourglass.visible {
             sound_controller.play_bgm(Bgm::QuickEventGame);
@@ -101,7 +96,7 @@ impl EventRunnerHost {
         if self.hourglass.is_finished() {
             Some(EventSceneAction::FinishEvent(self.state.has_failed()))
         } else {
-            self.state.update(button_controller, sound_controller);
+            self.state.update(button_controller);
             None
         }
     }
@@ -137,17 +132,15 @@ impl EventAction {
         }
     }
 
-    fn to_state(self, seed: &SeedGen) -> EventRunnerState {
+    fn into_state(self, seed: &SeedGen) -> EventRunnerState {
         match self {
-            EventAction::Jump(variant) => EventRunnerState::JumpEvent(EventJumpState::new(variant)),
+            EventAction::Jump(variant) => EventRunnerState::Jump(EventJumpState::new(variant)),
             EventAction::Avoid(variant) => {
-                EventRunnerState::AvoidEvent(EventAvoidState::new(variant, seed.create_rng()))
+                EventRunnerState::Avoid(EventAvoidState::new(variant, seed.create_rng()))
             }
-            EventAction::Sneak(variant) => {
-                EventRunnerState::SneakEvent(EventSneakState::new(variant))
-            }
+            EventAction::Sneak(variant) => EventRunnerState::Sneak(EventSneakState::new(variant)),
             EventAction::Stop(variant) => {
-                EventRunnerState::StopEvent(EventStopState::new(variant, seed.create_rng()))
+                EventRunnerState::Stop(EventStopState::new(variant, seed.create_rng()))
             }
         }
     }

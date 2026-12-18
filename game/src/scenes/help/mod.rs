@@ -30,8 +30,6 @@ static FORMAT_NONE: TextFormat =
     TextFormat::new(TextOverflow::Wrap(220, true), TextAlign::Left, (1, 1));
 static FORMAT_ONE: TextFormat =
     TextFormat::new(TextOverflow::Wrap(156, true), TextAlign::Left, (1, 1));
-static FORMAT_BOTH: TextFormat =
-    TextFormat::new(TextOverflow::Wrap(60, true), TextAlign::Left, (1, 1));
 
 static FORMAT_TITLE: TextFormat = TextFormat::new(TextOverflow::Nothing, TextAlign::Left, (1, 1));
 static FORMAT_PAGE: TextFormat =
@@ -44,14 +42,7 @@ struct InsetImage {
 }
 
 enum Row {
-    Image {
-        tile_data: &'static TileData,
-        tile_idx: usize,
-        size: (u8, u8),
-    },
     Leading(InsetImage, GbaStr),
-    Trailing(GbaStr, InsetImage),
-    Both(InsetImage, GbaStr, InsetImage),
     Text(GbaStr),
 }
 
@@ -69,9 +60,9 @@ pub enum HelpMode {
 impl HelpMode {
     const fn pages(self) -> &'static [HelpPage] {
         match self {
-            HelpMode::Crownfall => &HELP_CF,
-            HelpMode::QuickEvents => &HELP_QE,
-            HelpMode::Blackjack => &HELP_BJ,
+            HelpMode::Crownfall => HELP_CF,
+            HelpMode::QuickEvents => HELP_QE,
+            HelpMode::Blackjack => HELP_BJ,
         }
     }
 

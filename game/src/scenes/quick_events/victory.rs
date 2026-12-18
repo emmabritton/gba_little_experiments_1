@@ -1,16 +1,12 @@
+use crate::confetti::Confetti;
+use crate::progress::{Achievement, set_achievement};
 use crate::scenes::quick_events::EventSceneAction;
-use agb::display::{GraphicsFrame, Priority};
 use agb::display::tiled::RegularBackground;
-use agb::fixnum::vec2;
+use agb::display::{GraphicsFrame, Priority};
 use agb::input::{Button, ButtonController};
 use agb::rng::RandomNumberGenerator;
-use agb_eb_ext::prelude::{create_filled_bg, create_text_bg};
-use gba_agb_font_renderer::prelude::TextRenderer;
-use gba_agb_font_renderer::{TextAlign, TextFormat, TextOverflow};
-use resources::{bg_event, FONT_WHITE};
-use crate::confetti::Confetti;
-use crate::progress::{set_achievement, Achievement};
-use crate::sound_controller::{Bgm, SoundController};
+use agb_eb_ext::prelude::create_filled_bg;
+use resources::bg_event;
 
 pub struct VictoryState {
     bg: RegularBackground,

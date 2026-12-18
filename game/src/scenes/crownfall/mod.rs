@@ -2,6 +2,7 @@ mod bark;
 pub mod npcs;
 
 use crate::palettes::PaletteKind;
+use crate::progress::{Achievement, set_achievement};
 use crate::scenes::SceneAction;
 use crate::scenes::crownfall::bark::*;
 use crate::scenes::crownfall::npcs::*;
@@ -22,7 +23,6 @@ use eb_crownfall_engine::*;
 use gba_agb_font_renderer::prelude::TextRenderer;
 use gba_agb_font_renderer::{TextAlign, TextFormat, TextOverflow};
 use resources::{FONT_WHITE, bg_crownfall, sprites_crownfall};
-use crate::progress::{set_achievement, Achievement};
 
 const HUMAN: CrownfallPlayerKind = CrownfallPlayerKind::White;
 const AI_PLAYER: CrownfallPlayerKind = CrownfallPlayerKind::Black;
@@ -109,7 +109,7 @@ pub struct CrownfallState {
 
 impl CrownfallState {
     pub fn new(npc: CrownfallNpc, rng: RandomNumberGenerator) -> Self {
-        let game = CrownfallGame::new(npc.rules.clone());
+        let game = CrownfallGame::new(npc.rules);
         let variant = game.board.variant();
         let mid = variant.length() / 2;
         let start_cursor = CrownfallBoardCell::new_coord(mid, mid + 2, variant);
@@ -453,9 +453,13 @@ fn resolve_after_apply(
             if *winner == HUMAN {
                 match npc.difficulty {
                     CrownfallDifficulty::Easy => set_achievement(Achievement::BeatCrownfallEasy),
-                    CrownfallDifficulty::Medium => set_achievement(Achievement::BeatCrownfallMedium),
+                    CrownfallDifficulty::Medium => {
+                        set_achievement(Achievement::BeatCrownfallMedium)
+                    }
                     CrownfallDifficulty::Hard => set_achievement(Achievement::BeatCrownfallHard),
-                    CrownfallDifficulty::VeryHard => set_achievement(Achievement::BeatCrownfallVeryHard),
+                    CrownfallDifficulty::VeryHard => {
+                        set_achievement(Achievement::BeatCrownfallVeryHard)
+                    }
                 }
                 sound_controller.play_sfx(SoundEffect::CrownfallWin);
                 PostAnim::End(SceneAction::Menu)

@@ -5,6 +5,7 @@ mod prepare;
 mod transition;
 mod victory;
 
+use crate::palettes::PaletteKind;
 use crate::scenes::SceneAction;
 use crate::scenes::quick_events::event_runner::{EventAction, EventRunnerHost};
 use crate::scenes::quick_events::game_over::GameOverState;
@@ -23,7 +24,6 @@ use events::event_avoid::AvoidVariant;
 use events::event_jump::JumpVariant;
 use events::event_sneak::SneakVariant;
 use events::event_stop::StopVariant;
-use crate::palettes::PaletteKind;
 
 #[allow(clippy::large_enum_variant)]
 enum EventSceneState {
@@ -141,7 +141,7 @@ impl EventSceneHost {
                     } else {
                         if failed {
                             sound_controller.play_bgm(Bgm::QuickEventLose);
-                        } else{
+                        } else {
                             sound_controller.play_bgm(Bgm::QuickEventWin);
                         }
                         EventSceneState::Prepare(PrepareState::new(self.lives))
@@ -155,7 +155,6 @@ impl EventSceneHost {
                     EventSceneState::Prepare(PrepareState::new(self.lives))
                 }
                 EventSceneAction::CloseEventGame => return Some(SceneAction::Menu),
-                _ => panic!("EventSceneHost::update called {action:?}"),
             };
             self.state.init(frame);
         } else {

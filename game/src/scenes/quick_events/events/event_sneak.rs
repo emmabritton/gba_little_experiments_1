@@ -1,4 +1,3 @@
-use crate::sound_controller::SoundController;
 use agb::display::tiled::RegularBackground;
 use agb::display::{GraphicsFrame, Priority};
 use agb::fixnum::{Vector2D, vec2};
@@ -153,11 +152,7 @@ impl EventSneakState {
         self.has_failed || self.player.position.x < 200
     }
 
-    pub fn update(
-        &mut self,
-        button_controller: &ButtonController,
-        sound_controller: &mut SoundController
-    ) {
+    pub fn update(&mut self, button_controller: &ButtonController) {
         if self.has_failed {
             return;
         }

@@ -95,7 +95,6 @@ impl<'gba> SoundController<'gba> {
             Bgm::QuickEventStart => &BGM_QE_START,
             Bgm::QuickEventWinAll => &BGM_QE_WIN_ALL,
             Bgm::QuickEventLoseAll => &BGM_QE_LOSE_ALL,
-            _ => return,
         };
 
         let mut tracker = Tracker::new(track_data, self.mixer.frequency());
@@ -131,7 +130,10 @@ pub enum Bgm {
 
 impl Bgm {
     pub const fn loops(self) -> bool {
-        matches!(self, Bgm::Menu | Bgm::Crownfall | Bgm::Help | Bgm::QuickEventWinAll | Bgm::QuickEventLoseAll)
+        matches!(
+            self,
+            Bgm::Menu | Bgm::Crownfall | Bgm::Help | Bgm::QuickEventWinAll | Bgm::QuickEventLoseAll
+        )
     }
 
     pub const fn volume(self) -> Num<i32, 8> {

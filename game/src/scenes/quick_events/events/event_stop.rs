@@ -1,15 +1,12 @@
-use crate::palettes::PaletteKind;
-use crate::sound_controller::SoundController;
+use crate::Precise;
 use agb::display::tiled::RegularBackground;
 use agb::display::{GraphicsFrame, Priority};
-use agb::fixnum::{num, vec2, Num, Rect, Vector2D};
+use agb::fixnum::{Rect, Vector2D, num, vec2};
 use agb::input::{Button, ButtonController};
-use agb::println;
 use agb::rng::RandomNumberGenerator;
 use agb_eb_ext::prelude::{ShowTag, create_filled_bg};
 use agb_eb_ext::rng::next_in;
 use resources::{bg_event, sprites_event};
-use crate::Precise;
 
 const START: Vector2D<Precise> = vec2(num!(23), num!(86));
 const END: Vector2D<Precise> = vec2(num!(183), num!(86));
@@ -54,17 +51,13 @@ impl EventStopState {
 
 impl EventStopState {
     pub fn has_failed(&self) -> bool {
-        let target_rect = Rect::new(self.target_pos.trunc(), vec2(16,16));
-        let poker_rect = Rect::new(self.poker_pos.trunc(), vec2(16,32));
+        let target_rect = Rect::new(self.target_pos.trunc(), vec2(16, 16));
+        let poker_rect = Rect::new(self.poker_pos.trunc(), vec2(16, 32));
 
         !self.stopped || !target_rect.touches(poker_rect)
     }
 
-    pub fn update(
-        &mut self,
-        button_controller: &ButtonController,
-        sound_controller: &mut SoundController,
-    ) {
+    pub fn update(&mut self, button_controller: &ButtonController) {
         if self.stopped {
             return;
         }

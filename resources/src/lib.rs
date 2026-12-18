@@ -8,6 +8,7 @@ extern crate alloc;
 
 #[cfg(test)]
 #[agb::entry]
+#[allow(clippy::empty_loop)] //it's needed
 fn main(mut gba: agb::Gba) -> ! {
     loop {}
 }
@@ -184,14 +185,3 @@ pub static SFX_GBA_NEUTRAL: SoundData = include_wav!("sfx/gba_neutral.wav");
 pub static SFX_GBA_NEGATIVE: SoundData = include_wav!("sfx/gba_negative.wav");
 
 pub static SFX_HELP_PAGE: SoundData = include_wav!("sfx/help_page.wav");
-
-//test with `cargo test --package resources`
-#[cfg(test)]
-mod test {
-    use agb::Gba;
-
-    #[test_case]
-    fn test_example_lib(_gba: &mut Gba) {
-        assert_eq!(2 + 2, 4);
-    }
-}

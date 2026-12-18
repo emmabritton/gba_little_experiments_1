@@ -1,6 +1,4 @@
 use crate::Precise;
-use crate::palettes::PaletteKind;
-use crate::sound_controller::SoundController;
 use agb::display::object::Object;
 use agb::display::tiled::RegularBackground;
 use agb::display::{GraphicsFrame, Priority};
@@ -117,11 +115,7 @@ impl EventJumpState {
         self.has_failed
     }
 
-    pub fn update(
-        &mut self,
-        button_controller: &ButtonController,
-        sound_controller: &mut SoundController,
-    ) {
+    pub fn update(&mut self, button_controller: &ButtonController) {
         if self.has_failed {
             return;
         }
@@ -129,7 +123,8 @@ impl EventJumpState {
         match self.player.state {
             JumpState::Standing => {
                 if button_controller.is_just_pressed(Button::A) {
-                    let dx = Precise::new(button_controller.x_tri() as i32) * JUMP_HORZ_PX_PER_FRAME;
+                    let dx =
+                        Precise::new(button_controller.x_tri() as i32) * JUMP_HORZ_PX_PER_FRAME;
                     self.player.state = JumpState::Airborne { timer: 0, dx };
                 }
             }

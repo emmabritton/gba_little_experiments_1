@@ -32,13 +32,6 @@ First follow instructions at https://agbrs.dev/book/setup/getting_started.html
 
 (runs in mGBA)
 
-#### Test
-
-`cargo test --package game`
-`cargo test --package resources`
-
-(runs in mGBA)
-
 #### Make gba file
 
 `agb-gbafix target/thumbv4t-none-eabi/release/game -o little_experiments_1.gba`

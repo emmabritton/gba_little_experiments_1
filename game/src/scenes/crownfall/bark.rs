@@ -95,8 +95,10 @@ impl CrownfallBarker {
                 }
             }
             Some(CrownfallTurnResult::PieceMove { .. }) => (game.moves_since_capture > 0
-                && game.moves_since_capture % NO_CAPTURE_BARK_INTERVAL == 0)
-                .then_some(GameEvent::NoCaptureFor20Turns),
+                && game
+                    .moves_since_capture
+                    .is_multiple_of(NO_CAPTURE_BARK_INTERVAL))
+            .then_some(GameEvent::NoCaptureFor20Turns),
             _ => None,
         };
         let event = match &game.state {

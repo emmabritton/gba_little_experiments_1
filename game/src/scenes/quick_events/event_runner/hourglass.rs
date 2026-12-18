@@ -40,15 +40,15 @@ impl Hourglass {
 
     pub fn update(&mut self) {
         self.time_remaining = self.time_remaining.saturating_sub(1);
-            self.sprite_timer += 1;
-            if self.sprite_timer >= STEP {
-                self.sprite_timer = 0;
-                inc_and_clamp(&mut self.sand_sprite);
-            }
-            inc_and_loop(&mut self.grain);
-            if self.grain >= FALLING_MAX {
-                self.grain = FALLING_RESET;
-            }
+        self.sprite_timer += 1;
+        if self.sprite_timer >= STEP {
+            self.sprite_timer = 0;
+            inc_and_clamp(&mut self.sand_sprite);
+        }
+        inc_and_loop(&mut self.grain);
+        if self.grain >= FALLING_MAX {
+            self.grain = FALLING_RESET;
+        }
         self.visible = self.time_remaining <= EVENT_DURATION;
     }
 
@@ -56,11 +56,7 @@ impl Hourglass {
         if self.visible {
             self.bg.show(frame);
             if self.sand_sprite < 15 {
-                sprites_event::HOURGLASS_FALLING.show(
-                    self.grain as usize,
-                    BOTTOM_POS,
-                    frame,
-                );
+                sprites_event::HOURGLASS_FALLING.show(self.grain as usize, BOTTOM_POS, frame);
             }
             sprites_event::HOURGLASS_BUILDUP.show(self.sand_sprite as usize, BOTTOM_POS, frame);
             sprites_event::SANDGLASS_EMPTYING.show(self.sand_sprite as usize, TOP_POS, frame);

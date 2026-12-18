@@ -61,14 +61,3 @@ fn run(mixer: Mixer, mut gfx: Graphics, mut button_controller: ButtonController)
         frame.commit();
     }
 }
-
-//test with `cargo test --package game`
-#[cfg(test)]
-mod test {
-    use agb::Gba;
-
-    #[test_case]
-    fn test_example_bin(_gba: &mut Gba) {
-        assert_eq!(2 + 2, 4);
-    }
-}
