@@ -4,6 +4,9 @@
 #![cfg_attr(test, reexport_test_harness_main = "test_main")]
 #![cfg_attr(test, test_runner(agb::test_runner::test_runner))]
 
+// nothing shows the confetti yet, remove this allow once a scene does
+#[allow(dead_code)]
+mod confetti;
 mod palettes;
 mod progress;
 mod scenes;

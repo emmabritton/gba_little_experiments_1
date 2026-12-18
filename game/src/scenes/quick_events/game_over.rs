@@ -24,8 +24,7 @@ impl GameOverState {
 }
 
 impl GameOverState {
-    pub fn init(&mut self, sound_controller: &mut SoundController) {
-        sound_controller.play_bgm(Bgm::QuickEventLoseAll)
+    pub fn init(&mut self) {
     }
 
     pub fn update(&mut self, button_controller: &ButtonController) -> Option<EventSceneAction> {

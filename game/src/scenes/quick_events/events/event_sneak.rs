@@ -30,9 +30,9 @@ impl SneakVariant {
                 _ => 24,
             },
             SneakVariant::Hard => match current_stage {
-                STAGE_OPEN => 30,
-                STAGE_CLOSED => 30,
-                _ => 16,
+                STAGE_OPEN => 6,
+                STAGE_CLOSED => 25,
+                _ => 10,
             },
         }
     }

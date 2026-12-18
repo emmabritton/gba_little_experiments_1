@@ -70,6 +70,7 @@ include_background_gfx!(
     hourglass => deduplicate "gfx/bg_event_timer.aseprite",
     lives => deduplicate "gfx/bg_qe_lives.aseprite",
     fail => deduplicate "gfx/bg_qe_fail.aseprite",
+    win => deduplicate "gfx/bg_qe_win.aseprite",
 );
 
 include_aseprite!(
@@ -113,6 +114,28 @@ include_aseprite!(
     "gfx/spr_bj_21.aseprite",
     "gfx/spr_bj_natural.aseprite",
 );
+
+// Confetti sprites are a greyscale shade map (15 greys, dark to light) that the game
+// tints into one palette per confetti colour, so it needs access to the palette.
+// `include_aseprite!` keeps that private, so this is the same expansion done by hand.
+pub mod sprites_confetti {
+    use agb::align_bytes;
+    use agb::display::object::{Size, Sprite, Tag};
+    use agb::display::{Palette16, Rgb15};
+
+    agb::include_aseprite_inner!(
+        "gfx/spr_confetti_large.aseprite",
+        "gfx/spr_confetti_small.aseprite",
+    );
+
+    const _: () = assert!(
+        PALETTES.len() == 1,
+        "confetti sprites must share a single 16 colour palette"
+    );
+
+    /// The palette the confetti sprites were drawn with, index order is decided by agb
+    pub static SHADES: &Palette16 = &PALETTES[0];
+}
 
 include_background_gfx!(
     pub mod bg_blackjack,

@@ -93,6 +93,8 @@ impl<'gba> SoundController<'gba> {
             Bgm::QuickEventWin => &BGM_QE_WIN,
             Bgm::QuickEventGame => &BGM_QE_GAME,
             Bgm::QuickEventStart => &BGM_QE_START,
+            Bgm::QuickEventWinAll => &BGM_QE_WIN_ALL,
+            Bgm::QuickEventLoseAll => &BGM_QE_LOSE_ALL,
             _ => return,
         };
 

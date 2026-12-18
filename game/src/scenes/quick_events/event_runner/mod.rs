@@ -1,6 +1,5 @@
 use crate::palettes::PaletteKind;
 use crate::scenes::quick_events::events::event_avoid::{AvoidVariant, EventAvoidState};
-use crate::scenes::quick_events::events::event_follow::EventFollowState;
 use crate::scenes::quick_events::events::event_jump::{EventJumpState, JumpVariant};
 use crate::scenes::quick_events::events::event_sneak::{EventSneakState, SneakVariant};
 use crate::scenes::quick_events::events::event_stop::{EventStopState, StopVariant};
@@ -18,7 +17,6 @@ mod verb;
 #[allow(clippy::large_enum_variant)]
 enum EventRunnerState {
     JumpEvent(EventJumpState),
-    FollowEvent(EventFollowState),
     // AimEvent(EventAimState),
     // PreciseEvent(EventAimState),
     // CatchEvent(EventCatchState),
@@ -42,9 +40,6 @@ impl EventRunnerState {
             EventRunnerState::AvoidEvent(state) => {
                 state.update(button_controller, sound_controller);
             }
-            EventRunnerState::FollowEvent(state) => {
-                state.update(button_controller, sound_controller);
-            }
             EventRunnerState::StopEvent(state) => {
                 state.update(button_controller, sound_controller);
             }
@@ -58,7 +53,6 @@ impl EventRunnerState {
         match self {
             EventRunnerState::JumpEvent(state) => state.show(frame),
             EventRunnerState::AvoidEvent(state) => state.show(frame),
-            EventRunnerState::FollowEvent(state) => state.show(frame),
             EventRunnerState::StopEvent(state) => state.show(frame),
             EventRunnerState::SneakEvent(state) => state.show(frame),
         }
@@ -67,7 +61,6 @@ impl EventRunnerState {
     pub fn has_failed(&self) -> bool {
         match self {
             EventRunnerState::JumpEvent(state) => state.has_failed(),
-            EventRunnerState::FollowEvent(state) => state.has_failed(),
             EventRunnerState::SneakEvent(state) => state.has_failed(),
             EventRunnerState::AvoidEvent(state) => state.has_failed(),
             EventRunnerState::StopEvent(state) => state.has_failed(),
@@ -90,7 +83,7 @@ impl EventRunnerHost {
         }
     }
 
-    pub fn init(&mut self, frame: &mut GraphicsFrame, sound_controller: &mut SoundController) {
+    pub fn init(&mut self, frame: &mut GraphicsFrame) {
         PaletteKind::Events.update(frame);
     }
 
@@ -130,7 +123,6 @@ impl EventRunnerHost {
 pub enum EventAction {
     Jump(JumpVariant),
     Avoid(AvoidVariant),
-    Follow,
     Sneak(SneakVariant),
     Stop(StopVariant),
 }
@@ -140,7 +132,6 @@ impl EventAction {
         match self {
             EventAction::Jump(_) => Verb::Jump,
             EventAction::Avoid(_) => Verb::Avoid,
-            EventAction::Follow => Verb::Follow,
             EventAction::Sneak(_) => Verb::Sneak,
             EventAction::Stop(_) => Verb::Stop,
         }
@@ -152,7 +143,6 @@ impl EventAction {
             EventAction::Avoid(variant) => {
                 EventRunnerState::AvoidEvent(EventAvoidState::new(variant, seed.create_rng()))
             }
-            EventAction::Follow => EventRunnerState::FollowEvent(EventFollowState::new()),
             EventAction::Sneak(variant) => {
                 EventRunnerState::SneakEvent(EventSneakState::new(variant))
             }

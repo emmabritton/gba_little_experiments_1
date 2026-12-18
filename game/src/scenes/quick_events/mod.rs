@@ -35,13 +35,13 @@ enum EventSceneState {
 }
 
 impl EventSceneState {
-    pub fn init(&mut self, frame: &mut GraphicsFrame, sound_controller: &mut SoundController) {
+    pub fn init(&mut self, frame: &mut GraphicsFrame) {
         match self {
             EventSceneState::Transition(state) => state.init(),
             EventSceneState::Prepare(state) => state.init(),
-            EventSceneState::Victory(state) => state.init(sound_controller),
-            EventSceneState::GameOver(state) => state.init(sound_controller),
-            EventSceneState::Runner(state) => state.init(frame, sound_controller),
+            EventSceneState::Victory(state) => state.init(),
+            EventSceneState::GameOver(state) => state.init(),
+            EventSceneState::Runner(state) => state.init(frame),
         }
     }
 
@@ -104,7 +104,6 @@ fn build_queue(mut rng: RandomNumberGenerator) -> Vec<EventAction> {
         EventAction::Stop(StopVariant::Slope),
         EventAction::Jump(JumpVariant::High),
         EventAction::Sneak(SneakVariant::Hard),
-        EventAction::Follow,
     ];
     shuffle(&mut rng, &mut easy);
     shuffle(&mut rng, &mut medium);
@@ -131,16 +130,20 @@ impl EventSceneHost {
             self.state = match action {
                 EventSceneAction::FinishEvent(failed) => {
                     if failed {
-                        sound_controller.play_bgm(Bgm::QuickEventLose);
                         self.lives = self.lives.saturating_sub(1);
-                    } else{
-                        sound_controller.play_bgm(Bgm::QuickEventWin);
                     }
                     if self.lives == 0 {
+                        sound_controller.play_bgm(Bgm::QuickEventLoseAll);
                         EventSceneState::GameOver(GameOverState::new())
                     } else if self.event_queue.is_empty() {
-                        EventSceneState::Victory(VictoryState::new())
+                        sound_controller.play_bgm(Bgm::QuickEventWinAll);
+                        EventSceneState::Victory(VictoryState::new(seed_gen.create_rng()))
                     } else {
+                        if failed {
+                            sound_controller.play_bgm(Bgm::QuickEventLose);
+                        } else{
+                            sound_controller.play_bgm(Bgm::QuickEventWin);
+                        }
                         EventSceneState::Prepare(PrepareState::new(self.lives))
                     }
                 }
@@ -154,7 +157,7 @@ impl EventSceneHost {
                 EventSceneAction::CloseEventGame => return Some(SceneAction::Menu),
                 _ => panic!("EventSceneHost::update called {action:?}"),
             };
-            self.state.init(frame, sound_controller);
+            self.state.init(frame);
         } else {
             self.pending_action = self.state.update(button_controller, sound_controller);
             if self.pending_action.is_some() {
