@@ -4,6 +4,12 @@ A collection of 3 small experimental games for the GBA
 
 ## Screenshots
 
+![Blackjack](https://raw.githubusercontent.com/emmabritton/gba_little_experiments_1/refs/heads/main/.github/screenshots/blackjack.png)
+
+![Crownfall](https://raw.githubusercontent.com/emmabritton/gba_little_experiments_1/refs/heads/main/.github/screenshots/crownfall.png)
+
+![Quick](https://raw.githubusercontent.com/emmabritton/gba_little_experiments_1/refs/heads/main/.github/screenshots/quick_events.png)
+
 ## Player Usage
 
 Download gba file from [here](https://github.com/emmabritton/gba_little_experiments_1/releases/latest) and run in an emulator (mGBA recommended)
